@@ -1,0 +1,5 @@
+include LICENSE
+include README.md
+include install.sh
+include requirements.txt
+include linuxraider/resources/*.png

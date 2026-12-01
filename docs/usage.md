@@ -69,6 +69,9 @@ linuxraider --output DP-1 status
 | `linuxraider test [perfil] [-d N]` | Aplica temporalmente el perfil durante `N` segundos (por defecto `4`) y luego restaura `sRGB`. |
 | `linuxraider quick [-b B] [-g G] [-c C]` | Aplica valores al vuelo sin guardar perfil (`--boost`, `--gamma`, `--contrast`). |
 | `linuxraider reset` | Restablece el monitor a `sRGB` estándar. |
+| `linuxraider install-desktop` | Instala el lanzador `.desktop` y el ícono en el menú de aplicaciones del usuario. |
+| `linuxraider uninstall-desktop` | Elimina el lanzador `.desktop` y el ícono del usuario. |
+| `linuxraider --version` | Muestra la versión instalada de LinuxRaider. |
 
 ---
 

@@ -38,16 +38,46 @@ Muchos juegos competitivos o de extracción tienen interiores muy oscuros donde 
 
 ---
 
-## 🛠️ Instalación
+## 🛠️ Descarga e Instalación desde GitHub
+
+### Opción 1: Instalación rápida en un comando (Recomendada)
+Descarga e instala la última versión directamente desde GitHub sin necesidad de clonar manualmente el repositorio:
 
 ```bash
-git clone https://github.com/<tu-usuario>/LinuxRaider.git
+curl -fsSL https://raw.githubusercontent.com/FlexHz/LinuxRaider/main/install.sh | bash
+```
+
+### Opción 2: Clonando el repositorio
+```bash
+git clone https://github.com/FlexHz/LinuxRaider.git
 cd LinuxRaider
-pip install -r requirements.txt
 ./install.sh
 ```
 
-El script [`install.sh`](install.sh) crea el comando `~/.local/bin/linuxraider`, instala el ícono de la aplicación y registra el lanzador de escritorio en `~/.local/share/applications/linuxraider.desktop`.
+> El script [`install.sh`](install.sh) detecta automáticamente si `PyQt6` ya está instalado en el sistema (por ejemplo `python-pyqt6` en CachyOS / Arch) o crea un entorno virtual aislado en `~/.local/share/linuxraider/venv`, instala el comando `~/.local/bin/linuxraider`, el ícono y el lanzador `~/.local/share/applications/linuxraider.desktop`. Puedes mover o borrar la carpeta clonada después de instalar.
+
+### Opción 3: Instalación como paquete Python (`pipx` / `uv` / `pip`)
+```bash
+# Con pipx
+pipx install git+https://github.com/FlexHz/LinuxRaider.git
+linuxraider install-desktop
+
+# O con uv
+uv tool install git+https://github.com/FlexHz/LinuxRaider.git
+linuxraider install-desktop
+
+# O dentro de un entorno virtual con pip
+pip install git+https://github.com/FlexHz/LinuxRaider.git
+linuxraider install-desktop
+```
+
+### Desinstalación
+```bash
+./install.sh --uninstall
+# o sin repositorio local:
+curl -fsSL https://raw.githubusercontent.com/FlexHz/LinuxRaider/main/install.sh | bash -s -- --uninstall
+```
+*(Si instalaste con `pipx`/`uv`/`pip`, ejecuta `linuxraider uninstall-desktop` antes de desinstalar el paquete.)*
 
 ---
 
@@ -82,14 +112,20 @@ linuxraider reset                      # Restaurar la pantalla a sRGB estándar
 
 ```text
 LinuxRaider/
-├── main.py                         # Punto de entrada (GUI o CLI según argumentos)
-├── install.sh                      # Instalador local (CLI, ícono y .desktop)
+├── main.py                         # Punto de entrada directo desde el repositorio
+├── pyproject.toml                  # Metadatos y empaquetado Python (pip / pipx / uv)
+├── MANIFEST.in                     # Archivos incluidos en distribuciones fuente
+├── install.sh                      # Instalador / desinstalador local y remoto (GitHub)
 ├── requirements.txt                # Dependencias Python (PyQt6)
 ├── docs/                           # Documentación detallada de uso y arquitectura
-├── resources/
-│   └── linuxraider.png             # Ícono oficial del proyecto
 └── linuxraider/
+    ├── __init__.py                 # Versión del paquete
+    ├── __main__.py                 # Soporte para `python -m linuxraider`
+    ├── app.py                      # Dispatcher GUI / CLI (entry point del paquete)
     ├── cli.py                      # Subcomandos de línea de comandos
+    ├── desktop.py                  # Integración .desktop e ícono XDG
+    ├── resources/
+    │   └── linuxraider.png         # Ícono oficial empaquetado
     ├── core/
     │   └── profiles.py             # Carga/guardado de perfiles y settings.json
     ├── engine/

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linuxraider"
+dynamic = ["version"]
+description = "Control de brillo, gamma y ecualización de sombras para juegos en KDE Plasma 6 Wayland"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "FlexHz" },
+]
+keywords = ["linux", "gaming", "kde", "plasma", "wayland", "kwin", "icc", "gamma", "shadow-boost"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Games/Entertainment",
+    "Topic :: Multimedia :: Graphics",
+]
+dependencies = [
+    "PyQt6>=6.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/FlexHz/LinuxRaider"
+Repository = "https://github.com/FlexHz/LinuxRaider"
+Issues = "https://github.com/FlexHz/LinuxRaider/issues"
+
+[project.scripts]
+linuxraider = "linuxraider.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "linuxraider.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["linuxraider*"]
+
+[tool.setuptools.package-data]
+"linuxraider.resources" = ["*.png"]

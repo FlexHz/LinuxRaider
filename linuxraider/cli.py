@@ -3,7 +3,9 @@
 import argparse
 import sys
 import time
+from . import __version__
 from .core.profiles import ProfileManager
+from .desktop import install_desktop, uninstall_desktop
 from .engine.display_manager import DisplayManager
 
 
@@ -110,10 +112,34 @@ def cmd_quick(display_mgr: DisplayManager, profile_mgr: ProfileManager, args):
     print(f"✓ Ajustes aplicados: Boost={args.boost}, Gamma={args.gamma}, Contraste={args.contrast}")
 
 
+def cmd_install_desktop(display_mgr, profile_mgr, args):
+    """Installs user-level .desktop launcher and application icon."""
+    desktop_path, icon_dest = install_desktop(exec_path=args.exec_path)
+    print("✓ Integración de escritorio instalada:")
+    print(f"  - Lanzador: {desktop_path}")
+    print(f"  - Ícono:    {icon_dest}")
+
+
+def cmd_uninstall_desktop(display_mgr, profile_mgr, args):
+    """Removes user-level .desktop launcher and application icon."""
+    removed_desktop, removed_icon = uninstall_desktop()
+    if removed_desktop or removed_icon:
+        print("✓ Integración de escritorio eliminada.")
+    else:
+        print("No se encontró ningún lanzador o ícono instalado.")
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="linuxraider",
         description="LinuxRaider - Control de visibilidad, gamma y sombras para juegos en Linux",
+        epilog="Ejecuta 'linuxraider' sin argumentos (o con --gui) para abrir la interfaz gráfica.",
+    )
+    parser.add_argument(
+        "--version",
+        "-V",
+        action="version",
+        version=f"%(prog)s {__version__}",
     )
     parser.add_argument(
         "--output",
@@ -127,38 +153,59 @@ def main():
 
     # status
     p_status = subparsers.add_parser("status", help="Muestra el estado actual del monitor y perfil de color")
-    p_status.set_defaults(func=cmd_status)
+    p_status.set_defaults(func=cmd_status, needs_display=True, needs_profiles=False)
 
     # list
     p_list = subparsers.add_parser("list", help="Lista los perfiles configurados")
-    p_list.set_defaults(func=cmd_list)
+    p_list.set_defaults(func=cmd_list, needs_display=False, needs_profiles=True)
 
     # apply
     p_apply = subparsers.add_parser("apply", help="Aplica un perfil por su nombre")
     p_apply.add_argument("name", type=str, help="Nombre del perfil (ej. night_vision)")
-    p_apply.set_defaults(func=cmd_apply)
+    p_apply.set_defaults(func=cmd_apply, needs_display=True, needs_profiles=True)
 
     # reset
     p_reset = subparsers.add_parser("reset", help="Restablece la pantalla a color sRGB estándar")
-    p_reset.set_defaults(func=cmd_reset)
+    p_reset.set_defaults(func=cmd_reset, needs_display=True, needs_profiles=False)
 
     # toggle
     p_toggle = subparsers.add_parser("toggle", help="Alterna entre un perfil y el modo normal (ideal para shortcuts)")
     p_toggle.add_argument("name", nargs="?", default="night_vision", help="Nombre del perfil (por defecto: night_vision)")
-    p_toggle.set_defaults(func=cmd_toggle)
+    p_toggle.set_defaults(func=cmd_toggle, needs_display=True, needs_profiles=True)
 
     # test
     p_test = subparsers.add_parser("test", help="Aplica un perfil durante unos segundos de prueba y luego vuelve a la normalidad")
     p_test.add_argument("name", nargs="?", default="night_vision", help="Nombre del perfil (por defecto: night_vision)")
     p_test.add_argument("--duration", "-d", type=int, default=4, help="Duración en segundos (por defecto: 4)")
-    p_test.set_defaults(func=cmd_test)
+    p_test.set_defaults(func=cmd_test, needs_display=True, needs_profiles=True)
 
     # quick
     p_quick = subparsers.add_parser("quick", help="Aplica valores personalizados al vuelo")
     p_quick.add_argument("--boost", "-b", type=float, default=0.6, help="Shadow Boost [0.0 a 1.0]")
     p_quick.add_argument("--gamma", "-g", type=float, default=1.2, help="Gamma [0.5 a 2.5]")
     p_quick.add_argument("--contrast", "-c", type=float, default=1.0, help="Contraste [0.5 a 1.5]")
-    p_quick.set_defaults(func=cmd_quick)
+    p_quick.set_defaults(func=cmd_quick, needs_display=True, needs_profiles=True)
+
+    # install-desktop
+    p_install_desktop = subparsers.add_parser(
+        "install-desktop",
+        help="Instala el lanzador (.desktop) e ícono en el menú de aplicaciones del usuario",
+    )
+    p_install_desktop.add_argument(
+        "--exec",
+        dest="exec_path",
+        type=str,
+        default=None,
+        help="Ruta al ejecutable de LinuxRaider para el lanzador (opcional)",
+    )
+    p_install_desktop.set_defaults(func=cmd_install_desktop, needs_display=False, needs_profiles=False)
+
+    # uninstall-desktop
+    p_uninstall_desktop = subparsers.add_parser(
+        "uninstall-desktop",
+        help="Elimina el lanzador (.desktop) e ícono del usuario",
+    )
+    p_uninstall_desktop.set_defaults(func=cmd_uninstall_desktop, needs_display=False, needs_profiles=False)
 
     args = parser.parse_args()
 
@@ -167,8 +214,8 @@ def main():
         sys.exit(0)
 
     try:
-        display_mgr = DisplayManager()
-        profile_mgr = ProfileManager()
+        display_mgr = DisplayManager() if getattr(args, "needs_display", True) else None
+        profile_mgr = ProfileManager() if getattr(args, "needs_profiles", True) else None
         args.func(display_mgr, profile_mgr, args)
     except Exception as e:
         print(f"\n[Error] {e}", file=sys.stderr)

@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
 )
 
 from ..core.profiles import ProfileManager
+from ..desktop import get_icon_path
 from ..engine.display_manager import DisplayManager
 from ..engine.window_watcher import (
     KWinWindowWatcher,
@@ -33,9 +34,7 @@ from ..engine.window_watcher import (
 
 def _get_icon_path() -> str:
     """Return the path to the LinuxRaider application icon."""
-    return os.path.join(
-        os.path.dirname(__file__), "..", "..", "resources", "linuxraider.png"
-    )
+    return get_icon_path()
 
 
 DARK_STYLESHEET = """
